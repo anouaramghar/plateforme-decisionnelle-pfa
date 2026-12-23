@@ -7,6 +7,7 @@ import { Avatar } from '../components/ui/Avatar'
 import { Pill } from '../components/ui/Pill'
 import { Modal } from '../components/ui/Modal'
 import { useAuth } from '../context/AuthContext'
+import { currentAcademicYear } from '../lib/academicYear'
 import { api } from '../services/api'
 import { buildNotePayload, upsertNote } from '../services/notes'
 import {
@@ -104,7 +105,7 @@ export default function Enseignant() {
   // Note form
   const [noteForm, setNoteForm] = useState({
     noteTD: '', noteTP: '', noteExamen: '', noteFinal: '',
-    semestre: 'S1', annee: '2025/2026',
+    semestre: 'S1', annee: currentAcademicYear(),
   })
   const [noteSaving, setNoteSaving] = useState(false)
   const [noteSuccess, setNoteSuccess] = useState(false)

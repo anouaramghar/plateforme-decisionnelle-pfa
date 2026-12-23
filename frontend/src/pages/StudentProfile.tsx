@@ -12,6 +12,7 @@ import { api } from '../services/api'
 import { buildNotePayload, fetchModules, modulesForStudent, upsertNote } from '../services/notes'
 import type { AxiosError } from 'axios'
 import { canCreateAlerts, canEnterNotes } from '../auth/roles'
+import { currentAcademicYear } from '../lib/academicYear'
 import { useAuth } from '../context/AuthContext'
 
 interface EtudiantRow {
@@ -104,7 +105,7 @@ export default function StudentProfile() {
   // ── Note form ──────────────────────────────────────────────────────────────
   const [showNoteForm, setShowNoteForm] = useState(false)
   const [noteForm, setNoteForm] = useState({
-    moduleId: 0, noteTD: '', noteTP: '', noteExamen: '', noteFinal: '', semestre: 'S1', annee: '2025/2026',
+    moduleId: 0, noteTD: '', noteTP: '', noteExamen: '', noteFinal: '', semestre: 'S1', annee: currentAcademicYear(),
   })
   const [savingNote, setSavingNote]   = useState(false)
   const [noteSuccess, setNoteSuccess] = useState(false)

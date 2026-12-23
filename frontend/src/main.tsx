@@ -9,6 +9,7 @@ import { AuthProvider, useAuth } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
 import { FiliereProvider } from './context/FiliereContext'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { IS_DEMO } from './lib/demo'
 import './index.css'
 
 // Always same-origin: the runtime authenticates via the httpOnly
@@ -60,20 +61,28 @@ function CopilotBridge({ children }: { children: React.ReactNode }) {
   )
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <ErrorBoundary>
-      <QueryClientProvider client={queryClient}>
-        <ThemeProvider>
-          <AuthProvider>
-            <FiliereProvider>
-              <CopilotBridge>
-                <App />
-              </CopilotBridge>
-            </FiliereProvider>
-          </AuthProvider>
-        </ThemeProvider>
-      </QueryClientProvider>
-    </ErrorBoundary>
-  </StrictMode>
+// The demo build answers every API call in the browser. The import sits behind a
+// build-time constant, so the regular build carries none of it.
+const boot = IS_DEMO
+  ? import('./demo/install').then(({ installDemoBackend }) => installDemoBackend())
+  : Promise.resolve()
+
+void boot.then(() =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <ErrorBoundary>
+        <QueryClientProvider client={queryClient}>
+          <ThemeProvider>
+            <AuthProvider>
+              <FiliereProvider>
+                <CopilotBridge>
+                  <App />
+                </CopilotBridge>
+              </FiliereProvider>
+            </AuthProvider>
+          </ThemeProvider>
+        </QueryClientProvider>
+      </ErrorBoundary>
+    </StrictMode>
+  ),
 )

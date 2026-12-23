@@ -5,6 +5,9 @@ import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useAuth } from '../context/AuthContext'
 import { homeFor } from '../auth/roles'
+import { DemoAccounts } from '../demo/DemoAccounts'
+import { currentAcademicYear } from '../lib/academicYear'
+import { IS_DEMO } from '../lib/demo'
 import { Field } from '../components/ui/Field'
 import { Icon } from '../components/ui/Icon'
 import { PasswordInput } from '../components/ui/PasswordInput'
@@ -50,7 +53,7 @@ export default function Login() {
       <div
         className="hidden lg:flex flex-col justify-between p-10 flex-1"
         style={{
-          backgroundImage: 'url(/ecole-eniad.avif)',
+          backgroundImage: `url(${import.meta.env.BASE_URL}ecole-eniad.avif)`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           color: '#fff',
@@ -80,7 +83,7 @@ export default function Login() {
 
         <div className="relative z-10 flex justify-start">
           <img
-            src="/eniad-logo.png"
+            src={`${import.meta.env.BASE_URL}eniad-logo.png`}
             alt="ENIAD"
             style={{ height: 110, width: 'auto', objectFit: 'contain' }}
           />
@@ -91,7 +94,7 @@ export default function Login() {
             className="text-[11px] uppercase tracking-[0.18em] mb-3"
             style={{ color: 'var(--accent-300)', fontWeight: 500 }}
           >
-            Plateforme décisionnelle · 2025/2026
+            Plateforme décisionnelle · {currentAcademicYear()}
           </div>
           <h1 className="text-[42px] font-bold leading-[1.08]" style={{ letterSpacing: '-0.03em' }}>
             Décider, anticiper, accompagner —{' '}
@@ -140,100 +143,102 @@ export default function Login() {
         className="flex-1 flex flex-col items-center justify-center p-8 lg:p-12"
         style={{ background: 'var(--surface)' }}
       >
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="w-full max-w-[400px] rise-in-2"
-          style={{
-            background: 'var(--surface)',
-            border: '1px solid var(--border-2)',
-            borderRadius: 20,
-            padding: '40px 36px',
-            boxShadow:
-              '0 0 0 1px rgba(0,0,0,0.04), 0 2px 4px rgba(0,0,0,0.04), 0 8px 24px -4px rgba(0,0,0,0.08), 0 32px 64px -12px rgba(0,0,0,0.10)',
-          }}
-        >
-          <div className="mb-7">
-            <div
-              className="text-[11px] uppercase tracking-wider mb-2"
-              style={{ color: 'var(--text-3)', fontWeight: 500, letterSpacing: '0.08em' }}
-            >
-              Connexion
+        {IS_DEMO ? <DemoAccounts /> : (
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="w-full max-w-[400px] rise-in-2"
+            style={{
+              background: 'var(--surface)',
+              border: '1px solid var(--border-2)',
+              borderRadius: 20,
+              padding: '40px 36px',
+              boxShadow:
+                '0 0 0 1px rgba(0,0,0,0.04), 0 2px 4px rgba(0,0,0,0.04), 0 8px 24px -4px rgba(0,0,0,0.08), 0 32px 64px -12px rgba(0,0,0,0.10)',
+            }}
+          >
+            <div className="mb-7">
+              <div
+                className="text-[11px] uppercase tracking-wider mb-2"
+                style={{ color: 'var(--text-3)', fontWeight: 500, letterSpacing: '0.08em' }}
+              >
+                Connexion
+              </div>
+              <h2 className="text-[24px] font-semibold tracking-tight">Bon retour parmi nous</h2>
+              <p className="text-[12.5px] mt-1.5" style={{ color: 'var(--text-3)' }}>
+                Connectez-vous pour accéder au tableau de bord du conseil pédagogique.
+              </p>
             </div>
-            <h2 className="text-[24px] font-semibold tracking-tight">Bon retour parmi nous</h2>
-            <p className="text-[12.5px] mt-1.5" style={{ color: 'var(--text-3)' }}>
-              Connectez-vous pour accéder au tableau de bord du conseil pédagogique.
-            </p>
-          </div>
 
-          {error && (
-            <div
-              role="alert"
-              className="mb-3 text-[12.5px] rounded-md px-3 py-2"
-              style={{
-                background: 'color-mix(in oklch, var(--bad) 8%, transparent)',
-                color: 'var(--bad)',
-                border: '1px solid color-mix(in oklch, var(--bad) 25%, transparent)',
-              }}
-            >
-              {error}
-            </div>
-          )}
-
-          <div className="space-y-3.5">
-            <Field label="Adresse e-mail ENIAD" required error={errors.email?.message}>
-              <input
-                {...register('email')}
-                type="email"
-                autoComplete="email"
-                placeholder="prenom.nom@eniad.ma"
-                className="input"
-              />
-            </Field>
-            <Field
-              label="Mot de passe"
-              hint={
-                <a
-                  href="mailto:admin@eniad.ma?subject=Demande%20de%20r%C3%A9initialisation%20de%20mot%20de%20passe"
-                  className="hover:underline"
-                  style={{ color: 'var(--accent-600)', background: 'none', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit' }}
-                >
-                  Mot de passe oublié&nbsp;?
-                </a>
-              }
-              required
-              error={errors.password?.message}
-            >
-              <PasswordInput
-                {...register('password')}
-                autoComplete="current-password"
-              />
-            </Field>
-            {/* No "Remember me" checkbox: tokens are intentionally kept in memory
-                only (XSS hardening, see AuthContext). A persistent checkbox here
-                would lie to the user — the session always ends on hard reload. */}
-          </div>
-
-          <button type="submit" disabled={isSubmitting} className="btn btn-accent btn-lg w-full mt-5">
-            {isSubmitting ? (
-              'Connexion en cours…'
-            ) : (
-              <>
-                Se connecter <Icon name="arrowRight" size={14} strokeWidth={2} />
-              </>
+            {error && (
+              <div
+                role="alert"
+                className="mb-3 text-[12.5px] rounded-md px-3 py-2"
+                style={{
+                  background: 'color-mix(in oklch, var(--bad) 8%, transparent)',
+                  color: 'var(--bad)',
+                  border: '1px solid color-mix(in oklch, var(--bad) 25%, transparent)',
+                }}
+              >
+                {error}
+              </div>
             )}
-          </button>
 
-          <p className="mt-6 text-[11.5px] text-center" style={{ color: 'var(--text-3)' }}>
-            Pas de compte ?{' '}
-            <a
-              href="mailto:admin@eniad.ma?subject=Demande%20d%27acc%C3%A8s%20%C3%A0%20la%20plateforme%20d%C3%A9cisionnelle"
-              className="hover:underline"
-              style={{ color: 'var(--accent-600)', fontWeight: 500, background: 'none', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit' }}
-            >
-              Demander un accès au responsable
-            </a>
-          </p>
-        </form>
+            <div className="space-y-3.5">
+              <Field label="Adresse e-mail ENIAD" required error={errors.email?.message}>
+                <input
+                  {...register('email')}
+                  type="email"
+                  autoComplete="email"
+                  placeholder="prenom.nom@eniad.ma"
+                  className="input"
+                />
+              </Field>
+              <Field
+                label="Mot de passe"
+                hint={
+                  <a
+                    href="mailto:admin@eniad.ma?subject=Demande%20de%20r%C3%A9initialisation%20de%20mot%20de%20passe"
+                    className="hover:underline"
+                    style={{ color: 'var(--accent-600)', background: 'none', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit' }}
+                  >
+                    Mot de passe oublié&nbsp;?
+                  </a>
+                }
+                required
+                error={errors.password?.message}
+              >
+                <PasswordInput
+                  {...register('password')}
+                  autoComplete="current-password"
+                />
+              </Field>
+              {/* No "Remember me" checkbox: tokens are intentionally kept in memory
+                  only (XSS hardening, see AuthContext). A persistent checkbox here
+                  would lie to the user — the session always ends on hard reload. */}
+            </div>
+
+            <button type="submit" disabled={isSubmitting} className="btn btn-accent btn-lg w-full mt-5">
+              {isSubmitting ? (
+                'Connexion en cours…'
+              ) : (
+                <>
+                  Se connecter <Icon name="arrowRight" size={14} strokeWidth={2} />
+                </>
+              )}
+            </button>
+
+            <p className="mt-6 text-[11.5px] text-center" style={{ color: 'var(--text-3)' }}>
+              Pas de compte ?{' '}
+              <a
+                href="mailto:admin@eniad.ma?subject=Demande%20d%27acc%C3%A8s%20%C3%A0%20la%20plateforme%20d%C3%A9cisionnelle"
+                className="hover:underline"
+                style={{ color: 'var(--accent-600)', fontWeight: 500, background: 'none', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit' }}
+              >
+                Demander un accès au responsable
+              </a>
+            </p>
+          </form>
+        )}
       </div>
     </div>
   )

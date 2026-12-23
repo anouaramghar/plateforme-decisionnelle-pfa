@@ -174,7 +174,7 @@ export function Sidebar() {
         }}
       >
         <img
-          src="/eniad-logo.png"
+          src={`${import.meta.env.BASE_URL}eniad-logo.png`}
           alt="ENIAD"
           style={{
             height: sidebarCollapsed ? 30 : 38,

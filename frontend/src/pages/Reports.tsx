@@ -8,6 +8,7 @@ import { Field } from '../components/ui/Field'
 import { SectionHeader } from '../components/ui/SectionHeader'
 import { ChartBars } from '../components/charts'
 import { api } from '../services/api'
+import { currentAcademicYear, previousAcademicYear } from '../lib/academicYear'
 
 type Format = 'PDF' | 'XLSX' | 'CSV'
 
@@ -41,15 +42,6 @@ interface RapportRow {
 }
 
 const FILIERES = ['TOUS', 'EPSI', 'IA', 'ROC', 'IRSI', 'GINF']
-const currentAcademicYear = () => {
-  const now = new Date()
-  const start = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1
-  return `${start}/${start + 1}`
-}
-const previousAcademicYear = (annee: string) => {
-  const start = Number(annee.slice(0, 4)) - 1
-  return `${start}/${start + 1}`
-}
 const currentYear = currentAcademicYear()
 const PERIODES = [
   ...Array.from({ length: 9 }, (_, i) => `Semestre ${i + 1} · ${currentYear}`),
