@@ -1,5 +1,5 @@
 /// <reference types="vitest" />
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { configDefaults } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 
@@ -7,13 +7,30 @@ import react from '@vitejs/plugin-react'
 // @types/node just for one call so we cast through unknown to keep TS happy.
 const cwd = (globalThis as unknown as { process: { cwd(): string } }).process.cwd()
 
+const copilotStub = `${cwd}/src/demo/copilotkit.tsx`
+
+/** The demo hosts its own fonts and has no Copilot, so it drops both stylesheets. */
+const demoHtml: Plugin = {
+  name: 'pfa-demo-html',
+  transformIndexHtml: {
+    order: 'pre',
+    handler: html => html.replace(/<!--[^]*?-->\s*|<link[^>]*(?:fonts\.g|copilotkit-v2)[^>]*>\s*/g, ''),
+  },
+}
+
 export default defineConfig(({ mode }) => {
   // Loads .env / .env.<mode> so devs can override the proxy target without
   // editing this file:  VITE_API_PROXY_TARGET=http://localhost:80 npm run dev
   const env = loadEnv(mode, cwd, '')
+  // `npm run build:demo`: a static build for the portfolio, answered by src/demo.
+  const demo = mode === 'demo'
 
   return {
-    plugins: [react()],
+    plugins: [react(), demo && demoHtml],
+    base: demo ? '/demos/eniad/' : '/',
+    resolve: {
+      alias: demo ? [{ find: /^@copilotkit\/react-core(\/v2)?$/, replacement: copilotStub }] : [],
+    },
     test: {
       environment: 'jsdom',
       setupFiles: ['./src/test/setup.ts'],

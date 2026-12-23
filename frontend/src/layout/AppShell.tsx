@@ -6,6 +6,7 @@ import { Topbar } from "./Topbar";
 import { CommandPalette } from "./CommandPalette";
 import { Icon } from "../components/ui/Icon";
 import { useAuth } from "../context/AuthContext";
+import { canUseCopilot } from "../auth/roles";
 
 const CopilotChat = lazy(() =>
   import("@copilotkit/react-core/v2").then((m) => ({ default: m.CopilotChat }))
@@ -37,7 +38,8 @@ export function AppShell() {
   const lastActiveElementRef = useRef<HTMLElement | null>(null);
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { copilotActive } = useAuth();
+  const { copilotActive, user } = useAuth();
+  const mayUseCopilot = canUseCopilot(user?.role);
   const copilotTitleId = "eniad-copilot-title";
 
   // Registered once; the widget shows these before the first message only.
@@ -80,7 +82,7 @@ export function AppShell() {
         setCmdOpen((open) => !open);
         return;
       }
-      if ((e.metaKey || e.ctrlKey) && e.key === "j") {
+      if (mayUseCopilot && (e.metaKey || e.ctrlKey) && e.key === "j") {
         e.preventDefault();
         setCopilotOpen((open) => !open);
         return;
@@ -133,7 +135,7 @@ export function AppShell() {
       window.removeEventListener("keydown", onKey);
       window.clearTimeout(gTimer);
     };
-  }, [closeCopilot, navigate]);
+  }, [closeCopilot, mayUseCopilot, navigate]);
 
   return (
     <div className="vh-full flex" style={{ background: "var(--bg)" }}>

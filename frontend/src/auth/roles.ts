@@ -1,3 +1,5 @@
+import { IS_DEMO } from '../lib/demo'
+
 export type RolePage = 'enseignant' | 'responsable'
 
 // Each role's real home — the page that matches what they actually do.
@@ -38,5 +40,6 @@ export function canRunBatchPredictions(role?: string | null): boolean {
 }
 
 export function canUseCopilot(role?: string | null): boolean {
-  return role === 'Admin' || role === 'Responsable'
+  // The demo has no language model behind it.
+  return !IS_DEMO && (role === 'Admin' || role === 'Responsable')
 }

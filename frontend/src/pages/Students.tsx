@@ -17,6 +17,7 @@ import type { AxiosError } from 'axios'
 import { parseStudentCsv } from '../services/studentImport'
 import type { StudentImportResult } from '../services/studentImport'
 import { canCreateAlerts, canEnterNotes, canManageStudents } from '../auth/roles'
+import { currentAcademicYear } from '../lib/academicYear'
 import { useAuth } from '../context/AuthContext'
 
 
@@ -539,7 +540,7 @@ function StudentDrawer({
   // ── Note form ──────────────────────────────────────────────────────────────
   const [showNoteForm, setShowNoteForm] = useState(false)
   const [noteForm, setNoteForm] = useState({
-    moduleId: 0, noteTD: '', noteTP: '', noteExamen: '', noteFinal: '', semestre: 'S1', annee: '2025/2026',
+    moduleId: 0, noteTD: '', noteTP: '', noteExamen: '', noteFinal: '', semestre: 'S1', annee: currentAcademicYear(),
   })
   const [savingNote, setSavingNote]   = useState(false)
   const [noteSuccess, setNoteSuccess] = useState(false)
